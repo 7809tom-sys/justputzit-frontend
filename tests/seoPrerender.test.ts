@@ -167,6 +167,7 @@ describe("Search Console verification", () => {
 describe("Vercel routing", () => {
   const vercel = JSON.parse(read("vercel.json")) as {
     rewrites: { source: string; destination: string }[];
+    redirects: { source: string; destination: string; permanent: boolean }[];
     headers: { source: string; headers: { key: string; value: string }[] }[];
     trailingSlash: boolean;
   };
@@ -206,8 +207,9 @@ describe("Vercel routing", () => {
 
   it("serves the built sitemap.xml and robots.txt locally rather than proxying them to the API", () => {
     for (const file of ["sitemap.xml", "robots.txt"]) {
-      const rewrite = vercel.rewrites.find((r) => r.source === `/${file}`);
-      expect(rewrite, file).toEqual({ source: `/${file}`, destination: `/site-meta/${file}` });
+      const redirect = vercel.redirects.find((r) => r.source === `/${file}`);
+      expect(redirect, file).toEqual({ source: `/${file}`, destination: `/site-meta/${file}`, permanent: true });
+      expect(vercel.rewrites.some((r) => r.source === `/${file}`)).toBe(false);
     }
     expect(read("scripts/seoPrerenderPlugin.ts")).toContain('"site-meta"');
   });

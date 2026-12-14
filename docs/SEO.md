@@ -31,8 +31,9 @@ client route to `/app-shell.html`. There is deliberately no catch-all rewrite: u
 response and `404.html`. The PWA service worker still falls back to `/app-shell.html` when offline. Tests in
 `tests/seoPrerender.test.ts` check that every `<Route>` in `App.tsx` has a matching server route, and that the
 auth routes carry `X-Robots-Tag: noindex, follow` at the edge. sitemap.xml and robots.txt are no longer proxied
-to the API: `/sitemap.xml` and `/robots.txt` rewrite to the generated `site-meta/` copies so the host cannot
-fall back to an older proxy route for those two paths.
+to the API: `/sitemap.xml` and `/robots.txt` permanently redirect to the generated `site-meta/` copies. The
+project still had legacy proxy routes for those two paths that took precedence over `rewrites`, so a redirect
+is used to bypass them. Crawlers follow both redirects (Google allows up to five hops for robots.txt).
 
 ### Adding a public page
 

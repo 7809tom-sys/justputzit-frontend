@@ -5,6 +5,10 @@
   "buildCommand": "pnpm build:web",
   "outputDirectory": "dist/public",
   "trailingSlash": false,
+  "redirects": [
+    { "source": "/sitemap.xml", "destination": "/site-meta/sitemap.xml", "permanent": true },
+    { "source": "/robots.txt", "destination": "/site-meta/robots.txt", "permanent": true }
+  ],
   "headers": [
     {
       "source": "/login",
@@ -24,8 +28,6 @@
     }
   ],
   "rewrites": [
-    { "source": "/sitemap.xml", "destination": "/site-meta/sitemap.xml" },
-    { "source": "/robots.txt", "destination": "/site-meta/robots.txt" },
     { "source": "/storage/(.*)", "destination": "https://justputzit-backend-production.up.railway.app/manus-storage/$1" },
     { "source": "/manus-storage/(.*)", "destination": "https://justputzit-backend-production.up.railway.app/manus-storage/$1" },
 
