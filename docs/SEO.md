@@ -18,8 +18,8 @@ into `dist/public`:
 | `app-shell.html` | The plain SPA shell (unchanged `index.html`) for every other route |
 | `auth-shell.html` | `noindex` shell without a homepage canonical for `/login`, `/signup`, `/forgot-password`, `/reset-password` |
 | `404.html` | Server-side 404 shell (also `noindex`, no canonical); React renders the NotFound page |
-| `sitemap.xml` | Every route above, www URLs, `lastmod` = build date |
-| `robots.txt` | Same allow/disallow rules as before, `Sitemap: https://www.justputzit.com/sitemap.xml` |
+| `sitemap.xml` | Every route above, www URLs, `lastmod` = build date (also copied to `site-meta/sitemap.xml`) |
+| `robots.txt` | Same allow/disallow rules as before, `Sitemap: https://www.justputzit.com/sitemap.xml` (also copied to `site-meta/robots.txt`) |
 
 Each prerendered page has its own `<title>`, description, canonical, Open Graph/Twitter tags (and JSON-LD for
 city pages) plus a readable static version of the page inside `#root`: heading, intro, highlights, and links to
@@ -31,7 +31,8 @@ client route to `/app-shell.html`. There is deliberately no catch-all rewrite: u
 response and `404.html`. The PWA service worker still falls back to `/app-shell.html` when offline. Tests in
 `tests/seoPrerender.test.ts` check that every `<Route>` in `App.tsx` has a matching server route, and that the
 auth routes carry `X-Robots-Tag: noindex, follow` at the edge. sitemap.xml and robots.txt are no longer proxied
-to the API.
+to the API: `/sitemap.xml` and `/robots.txt` rewrite to the generated `site-meta/` copies so the host cannot
+fall back to an older proxy route for those two paths.
 
 ### Adding a public page
 

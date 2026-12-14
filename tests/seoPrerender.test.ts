@@ -204,8 +204,12 @@ describe("Vercel routing", () => {
     expect(vercel.rewrites).toContainEqual({ source: "/notifications", destination: "/app-shell.html" });
   });
 
-  it("serves the built sitemap.xml and robots.txt instead of proxying them to the API", () => {
-    expect(vercel.rewrites.some((r) => r.source === "/sitemap.xml" || r.source === "/robots.txt")).toBe(false);
+  it("serves the built sitemap.xml and robots.txt locally rather than proxying them to the API", () => {
+    for (const file of ["sitemap.xml", "robots.txt"]) {
+      const rewrite = vercel.rewrites.find((r) => r.source === `/${file}`);
+      expect(rewrite, file).toEqual({ source: `/${file}`, destination: `/site-meta/${file}` });
+    }
+    expect(read("scripts/seoPrerenderPlugin.ts")).toContain('"site-meta"');
   });
 
   it("uses the app shell as the service worker's navigation fallback", () => {

@@ -52,8 +52,15 @@ export function seoPrerender(options: { siteVerification?: string } = {}): Plugi
       writeFileSync(path.join(outDir, "auth-shell.html"), renderAuthShellPage(template));
 
       const today = new Date().toISOString().slice(0, 10);
-      writeFileSync(path.join(outDir, "sitemap.xml"), buildSitemapXml(today));
-      writeFileSync(path.join(outDir, "robots.txt"), buildRobotsTxt());
+      const sitemap = buildSitemapXml(today);
+      const robots = buildRobotsTxt();
+      writeFileSync(path.join(outDir, "sitemap.xml"), sitemap);
+      writeFileSync(path.join(outDir, "robots.txt"), robots);
+      // Also serve them from a nonstandard path so vercel.json can route /sitemap.xml and /robots.txt
+      // to these generated files even if the hosting project has older proxy routes for those URLs.
+      mkdirSync(path.join(outDir, "site-meta"), { recursive: true });
+      writeFileSync(path.join(outDir, "site-meta", "sitemap.xml"), sitemap);
+      writeFileSync(path.join(outDir, "site-meta", "robots.txt"), robots);
       this.info?.(`prerendered ${SEO_ROUTES.length} public routes, wrote ${APP_SHELL_FILE}, auth-shell.html, 404.html, sitemap.xml, robots.txt`);
     },
   };
