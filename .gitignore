@@ -1,9 +1,12 @@
 node_modules
 dist
 .vercel
+.env
+.env.*
 !.env.example
 *.log
 coverage
 .DS_Store
 .idea
-config.bat
+.vscode
+.manus-logs
