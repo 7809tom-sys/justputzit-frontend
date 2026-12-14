@@ -34,9 +34,10 @@ import { Badge } from "@/components/ui/badge";
 import { APP_ROUTES } from "@/lib/routes";
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { useState } from "react";
+import { isAuthFlowRoute } from "@/lib/publicChrome";
 
 export default function MobileBottomNav() {
-  const { user, logout } = useAuth();
+  const { user, logout, loading } = useAuth();
   const [location] = useLocation();
   const [moreOpen, setMoreOpen] = useState(false);
 
@@ -47,6 +48,10 @@ export default function MobileBottomNav() {
     refetchInterval: 30000,
   });
   const unreadCount = notifications?.filter((n) => !n.isRead).length ?? 0;
+
+  // The bottom bar is signed-in app chrome. Signed-out visitors get the public header/footer instead,
+  // and auth/onboarding screens stay focused on the form.
+  if (loading || !user || isAuthFlowRoute(location)) return null;
 
   // Primary 5 tabs shown in bottom bar
   const primaryTabs = [

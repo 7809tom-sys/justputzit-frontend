@@ -1,5 +1,8 @@
 import { useState, useEffect } from "react";
 import { Download, X, Smartphone } from "lucide-react";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { useLocation } from "wouter";
+import { isAuthFlowRoute } from "@/lib/publicChrome";
 
 /**
  * Floating PWA install button — appears in the bottom-right corner on all pages.
@@ -8,6 +11,8 @@ import { Download, X, Smartphone } from "lucide-react";
  * Disappears once the app is installed or the user dismisses it.
  */
 export function FloatingInstallButton() {
+  const { user, loading } = useAuth();
+  const [location] = useLocation();
   const [installPrompt, setInstallPrompt] = useState<any>(null);
   const [isInstalled, setIsInstalled] = useState(false);
   const [isDismissed, setIsDismissed] = useState(false);
@@ -79,7 +84,9 @@ export function FloatingInstallButton() {
     sessionStorage.setItem("pwa-install-dismissed", "1");
   };
 
-  if (isInstalled || isDismissed || !isVisible) return null;
+  // Keep install prompts for signed-in members and out of public/auth screens where they cover forms
+  // and primary calls to action.
+  if (!user || loading || isAuthFlowRoute(location) || isInstalled || isDismissed || !isVisible) return null;
 
   // Detect iOS Safari
   const isIOS =

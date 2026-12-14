@@ -11,7 +11,10 @@ describe("authenticated landing actions", () => {
 
   it("hides sign in and routes authenticated incomplete members to continue setup", () => {
     const source = readFileSync(resolve(__dirname, "../client/src/pages/Home.tsx"), "utf8");
-    expect(source).toContain("!isAuthenticated && <Button variant=\"ghost\"");
+    const publicNav = readFileSync(resolve(__dirname, "../client/src/components/PublicNavbar.tsx"), "utf8");
+    expect(source).not.toContain("!isAuthenticated && <Button variant=\"ghost\"");
+    expect(publicNav).toContain("Sign in");
+    expect(publicNav).toContain("Join free");
     expect(source).toContain('label: "Continue setup", destination: "/onboarding"');
   });
 });

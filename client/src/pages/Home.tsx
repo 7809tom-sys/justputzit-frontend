@@ -11,6 +11,7 @@ import { LocalVenueBanner } from "@/components/LocalVenueBanner";
 import { WaukeshaLibrarySpotlight } from "@/components/WaukeshaLibrarySpotlight";
 import { LocationOverrideControl } from "@/components/LocationOverrideControl";
 import { useSEO } from "@/hooks/useSEO";
+import { seoTagsFor } from "@shared/seoRoutes";
 import { track } from "@/lib/analytics";
 import { toast } from "sonner";
 import { useUserCity } from "@/hooks/useUserCity";
@@ -979,21 +980,7 @@ function AuthenticatedHome({ user, profile }: { user: any; profile: any }) {
 // ─── Main export ──────────────────────────────────────────────────────────────
 
 export default function Home() {
-  useSEO({
-    title: "Just Putzit — Meet Somewhere Real.",
-    description: "A free local connection app: match for dates, friends, or activity partners, then choose a safe public plan at an independent local spot or official event.",
-    canonical: "https://www.justputzit.com/",
-    jsonLd: {
-      "@context": "https://schema.org",
-      "@type": "SoftwareApplication",
-      "name": "Just Putzit",
-      "operatingSystem": "Web, iOS, Android",
-      "applicationCategory": "SocialNetworkingApplication",
-      "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
-      "description": "Match for dates, friends, or activity partners, then choose a safe public plan at an independent local spot or official event.",
-      "url": "https://www.justputzit.com",
-    },
-  });
+  useSEO(seoTagsFor("/"));
   const { user, isAuthenticated, loading } = useAuth();
   const [, navigate] = useLocation();
   const { data: profile } = trpc.profile.get.useQuery(undefined, { enabled: isAuthenticated });
@@ -1064,30 +1051,23 @@ function LandingPage({ isAuthenticated = false }: { isAuthenticated?: boolean })
       <section className="relative overflow-hidden bg-gradient-to-br from-orange-50 via-amber-50 to-teal-50">
         <div className="pointer-events-none absolute -left-20 top-24 h-72 w-72 rounded-full bg-orange-200/30 blur-3xl" />
         <div className="pointer-events-none absolute -right-20 bottom-0 h-80 w-80 rounded-full bg-teal-200/35 blur-3xl" />
-        <div className="container relative flex items-center justify-between py-5">
-          <img src="/brand/justputzit-logo-transparent_def33678.png" alt="Just Putzit" className="h-11 w-auto object-contain sm:h-12" />
-          <div className="flex items-center gap-2 sm:gap-3">
-            {!isAuthenticated && <Button variant="ghost" size="sm" onClick={() => navigate("/login")}>Sign in</Button>}
-            <Button size="sm" className="rounded-full gradient-primary text-white" onClick={() => startPrimaryAction("header")}>{primaryAction.label}</Button>
-          </div>
-        </div>
 
         <div className="container relative grid gap-12 pb-20 pt-12 lg:grid-cols-[1.1fr_0.9fr] lg:items-center lg:pb-28 lg:pt-20">
           <div className="max-w-2xl">
-            <Badge className="mb-5 rounded-full border border-orange-200 bg-white/80 px-4 py-1.5 text-orange-800 shadow-sm">Free local connection for dates, friends &amp; Gym Buddy</Badge>
+            <Badge className="mb-5 flex w-fit items-center gap-1.5 rounded-full border border-orange-200 bg-white/80 px-4 py-1.5 text-orange-800 shadow-sm"><MapPin className="h-3.5 w-3.5" />Live in Milwaukee &amp; Waukesha · Free to join</Badge>
             <h1 className="font-display text-5xl font-bold leading-[0.98] tracking-tight text-foreground sm:text-6xl lg:text-7xl">Don’t text forever.<br /><span className="text-primary">Meet somewhere real.</span></h1>
-            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">Just Putzit is the alternative to swipe-only apps and conversations that go nowhere. Sally helps you connect for dates, friends, activities, and workouts—then makes a real public plan at an independent local place or official event.</p>
+            <p className="mt-6 max-w-xl text-lg leading-relaxed text-muted-foreground">Just Putzit is the alternative to swipe-only apps and conversations that go nowhere. Sally, our AI matchmaking guide, helps you meet someone for a real date—then turns the plan into a public place or official event.</p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Button size="lg" className="rounded-full gradient-primary text-white btn-scale" onClick={() => startPrimaryAction("hero")}><Heart className="mr-2 h-5 w-5" />{isAuthenticated ? "Continue your setup" : "Join free"}</Button>
               <Button size="lg" variant="outline" className="rounded-full bg-white/70" onClick={() => document.getElementById("how-it-works")?.scrollIntoView({ behavior: "smooth" })}>See how it works</Button>
             </div>
-            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground"><span className="flex items-center gap-1.5"><Heart className="h-4 w-4 text-rose-500" />Dates, friends &amp; activity partners</span><span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-teal-700" />Independent places first</span><span className="flex items-center gap-1.5"><Shield className="h-4 w-4 text-blue-700" />Visible safety controls</span></div>
+            <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-sm text-muted-foreground"><span className="flex items-center gap-1.5"><Heart className="h-4 w-4 text-rose-500" />Real dates, not endless chat</span><span className="flex items-center gap-1.5"><MapPin className="h-4 w-4 text-teal-700" />Independent places first</span><span className="flex items-center gap-1.5"><Shield className="h-4 w-4 text-blue-700" />Visible safety controls</span></div>
           </div>
 
-          <aside className="relative mx-auto w-full max-w-md rounded-[2rem] border border-white/80 bg-white/90 p-5 shadow-[0_24px_80px_rgba(110,77,44,0.18)] backdrop-blur sm:p-6" aria-label="An example of Sally making a public local plan">
+          <aside className="relative mx-auto w-full max-w-md rounded-[2rem] border border-white/80 bg-white/90 p-5 shadow-[0_24px_80px_rgba(110,77,44,0.18)] backdrop-blur sm:p-6" aria-label="An example of Sally, the AI guide, making a public local plan">
             <div className="absolute -right-2 -top-3 rounded-full bg-teal-700 px-3 py-1.5 text-xs font-bold text-white shadow-lg">A plan, not a pickup line</div>
-            <div className="flex items-center gap-3"><AdvisorAvatar size="lg" /><div><p className="font-semibold text-foreground">Sally’s local read</p><p className="text-sm text-muted-foreground">A friendly guide, not a swipe machine</p></div></div>
-            <div className="mt-5 rounded-2xl bg-orange-50 p-4 text-sm leading-relaxed text-foreground"><span className="font-semibold text-primary">Sally:</span> “You both enjoy laid-back music and a good coffee shop. When you’re both ready, choose a public café or an official local event.”</div>
+            <div className="flex items-center gap-3"><AdvisorAvatar size="lg" /><div><p className="font-semibold text-foreground">Sally · AI local guide</p><p className="text-sm text-muted-foreground">An AI matchmaking guide, not a swipe machine</p></div></div>
+            <div className="mt-5 rounded-2xl bg-orange-50 p-4 text-sm leading-relaxed text-foreground"><span className="font-semibold text-primary">Sally (AI):</span> “You both enjoy laid-back music and a good coffee shop. When you’re both ready, choose a public café or an official local event.”</div>
             <div className="mt-4 rounded-2xl border border-teal-100 bg-teal-50/70 p-4"><p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-teal-800">A safer first plan</p><div className="mt-2 flex items-start gap-2"><MapPin className="mt-0.5 h-4 w-4 shrink-0 text-teal-700" /><p className="text-sm font-medium text-foreground">A public time + local place you both choose</p></div><p className="mt-1 text-xs leading-relaxed text-muted-foreground">No address sharing, no pressure to meet, and private accept/decline choices.</p></div>
             <Button size="sm" variant="outline" aria-label="Explore Safety & Trust" className="mt-4 w-full rounded-full border-teal-200 bg-white text-teal-800 hover:bg-teal-50" onClick={() => navigate("/safety")}><Shield className="mr-1.5 h-3.5 w-3.5" />Explore Safety &amp; Trust</Button>
           </aside>
@@ -1095,20 +1075,18 @@ function LandingPage({ isAuthenticated = false }: { isAuthenticated?: boolean })
       </section>
 
       <section id="how-it-works" className="bg-white py-20">
-        <div className="container"><div className="mx-auto max-w-2xl text-center"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">The core loop</p><h2 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">Match with intent. Then show up somewhere real.</h2><p className="mt-4 text-muted-foreground">Whether you want a date, a new friend, a workout partner, a couples plan, or a family outing, the destination is a practical public plan—not more endless messaging.</p></div><div className="mt-12 grid gap-5 md:grid-cols-3">{[
-          { icon: "👵", title: "Meet Sally", text: "Share your intent, interests, group type, vibe, and first-meet comfort in a warm personal conversation." },
-          { icon: "💕", title: "Match with purpose", text: "Connect around shared values and intent for dating, friendship, Gym Buddy, couples plans, or family activities." },
+        <div className="container"><div className="mx-auto max-w-2xl text-center"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">The core loop</p><h2 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">Match with intent. Then show up somewhere real.</h2><p className="mt-4 text-muted-foreground">Tell Sally what you’re looking for, meet someone compatible, and choose a practical public plan—not more endless messaging.</p></div><div className="mt-12 grid gap-5 md:grid-cols-3">{[
+          { icon: "👵", title: "Meet Sally, our AI guide", text: "Share your intent, interests, and first-meet comfort in a short chat with our AI matchmaking guide." },
+          { icon: "💕", title: "Match with purpose", text: "Connect around shared values and intent—for a date, a new friend, or a workout partner." },
           { icon: "🗺️", title: "Choose a real plan", text: "Sally favors independent cafés, local dining, farmers markets, community gyms, small venues, and official events when documented options exist." },
         ].map((item, index) => <article key={item.title} className="relative rounded-3xl border border-border bg-stone-50/70 p-6"><span className="absolute right-5 top-5 text-xs font-bold text-primary/60">0{index + 1}</span><div className="text-4xl">{item.icon}</div><h3 className="mt-5 text-xl font-bold text-foreground">{item.title}</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.text}</p></article>)}</div></div>
       </section>
 
       <section className="border-y border-teal-100 bg-teal-50/55 py-20"><div className="container"><div className="mx-auto max-w-2xl text-center"><p className="text-xs font-semibold uppercase tracking-[0.16em] text-teal-800">Why it feels different</p><h2 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">Less anonymous swiping. More room to decide.</h2><p className="mt-4 text-muted-foreground">People are tired of fake-feeling profiles and bad experiences. Just Putzit makes practical safeguards and public plans visible early while leaving every member in control.</p></div><div className="mx-auto mt-10 grid max-w-5xl gap-4 md:grid-cols-3"><article className="rounded-3xl bg-white p-6 shadow-sm"><Heart className="h-6 w-6 text-rose-600" /><h3 className="mt-4 font-semibold text-foreground">Connection before convenience</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Intentional matching gives dates, friendships, and activity partnerships a clearer starting point than an endless swipe feed.</p></article><article className="rounded-3xl bg-white p-6 shadow-sm"><MapPin className="h-6 w-6 text-teal-700" /><h3 className="mt-4 font-semibold text-foreground">A place is part of the match</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">When official or owner-supported records exist, local independents and public events take priority over franchise-first ideas.</p></article><article className="rounded-3xl bg-white p-6 shadow-sm"><Shield className="h-6 w-6 text-blue-700" /><h3 className="mt-4 font-semibold text-foreground">Safety tools are visible</h3><p className="mt-2 text-sm leading-relaxed text-muted-foreground">Private report and block controls, optional account signals, and public-first plan guidance support your judgment. They do not replace it.</p></article></div></div></section>
 
-      <section className="bg-white py-20"><div className="container grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-700">Featured pathway</p><h2 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">Gym Buddy is built to get people moving together.</h2><p className="mt-4 max-w-xl text-muted-foreground">Choose a local gym, find a compatible workout partner, plan a public session, and keep each other accountable. Community and independent gyms can request a partnership without exposing member identity or location data; proposed changes are reviewed by an administrator before publication.</p><div className="mt-6 flex flex-wrap gap-3"><Button className="rounded-full bg-orange-600 text-white hover:bg-orange-700" onClick={() => navigate("/gym-buddy")}>Explore Gym Buddy</Button><Button variant="outline" className="rounded-full" onClick={() => navigate("/vendor")}>Partner as a local gym</Button></div></div><div className="rounded-[2rem] bg-gradient-to-br from-orange-500 via-orange-600 to-amber-500 p-7 text-white shadow-xl"><div className="text-5xl">🏋️</div><p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-orange-100">Gym Buddy</p><h3 className="mt-2 font-display text-3xl font-bold">Pick a gym. Set your style. Show up.</h3><p className="mt-4 text-sm leading-relaxed text-white/85">For accountability, workouts, and friendship—not another empty chat thread.</p><div className="mt-6 grid grid-cols-3 gap-2 text-center text-xs font-semibold"><span className="rounded-xl bg-white/15 px-2 py-3">Local gyms</span><span className="rounded-xl bg-white/15 px-2 py-3">Workout match</span><span className="rounded-xl bg-white/15 px-2 py-3">Public sessions</span></div></div></div></section>
+      <section className="bg-white py-20"><div className="container grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-center"><div><p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-700">Also on Just Putzit</p><h2 className="mt-3 font-display text-3xl font-bold text-foreground sm:text-4xl">Gym Buddy helps you find a workout partner who shows up.</h2><p className="mt-4 max-w-xl text-muted-foreground">Choose a local gym, match on workout style and schedule, plan a public session, and keep each other accountable.</p><div className="mt-6 flex flex-wrap gap-3"><Button className="rounded-full bg-orange-600 text-white hover:bg-orange-700" onClick={() => navigate("/gym-buddy")}>Explore Gym Buddy</Button><Button variant="outline" className="rounded-full" onClick={() => navigate("/vendor")}>Partner as a local gym</Button></div></div><div className="rounded-[2rem] bg-gradient-to-br from-orange-500 via-orange-600 to-amber-500 p-7 text-white shadow-xl"><div className="text-5xl">🏋️</div><p className="mt-6 text-xs font-bold uppercase tracking-[0.16em] text-orange-100">Gym Buddy</p><h3 className="mt-2 font-display text-3xl font-bold">Pick a gym. Set your style. Show up.</h3><p className="mt-4 text-sm leading-relaxed text-white/85">For accountability, workouts, and friendship—not another empty chat thread.</p><div className="mt-6 grid grid-cols-3 gap-2 text-center text-xs font-semibold"><span className="rounded-xl bg-white/15 px-2 py-3">Local gyms</span><span className="rounded-xl bg-white/15 px-2 py-3">Workout match</span><span className="rounded-xl bg-white/15 px-2 py-3">Public sessions</span></div></div></div></section>
 
-      <section className="gradient-warm py-20 text-center"><div className="container"><h2 className="font-display text-3xl font-bold text-foreground">Ready to meet somewhere real?</h2><p className="mx-auto mt-4 max-w-xl text-muted-foreground">Join free. Start with Sally, make connections with intention, and choose a local plan on your terms.</p><Button size="lg" className="mt-8 rounded-full gradient-primary text-white btn-scale" onClick={() => startPrimaryAction("footer_band")}><Heart className="mr-2 h-5 w-5" />{isAuthenticated ? "Continue your setup" : "Join free today"}</Button></div></section>
-
-      <footer className="border-t border-border bg-muted/30 py-8"><div className="container flex flex-col gap-3 text-sm text-muted-foreground sm:flex-row sm:items-center sm:justify-between"><p>&copy; 2026 Just Putzit. All rights reserved.</p><div className="flex gap-6"><a href="/privacy" className="hover:text-foreground">Privacy Policy</a><a href="/terms" className="hover:text-foreground">Terms of Service</a><a href="/safety" className="hover:text-foreground">Safety &amp; Trust</a></div></div></footer>
+      <section className="gradient-warm py-20 text-center"><div className="container"><h2 className="font-display text-3xl font-bold text-foreground">Ready to meet somewhere real?</h2><p className="mx-auto mt-4 max-w-xl text-muted-foreground">Join free. Start with Sally, our AI guide, and choose a local plan on your terms.</p><Button size="lg" className="mt-8 rounded-full gradient-primary text-white btn-scale" onClick={() => startPrimaryAction("footer_band")}><Heart className="mr-2 h-5 w-5" />{isAuthenticated ? "Continue your setup" : "Join free today"}</Button></div></section>
     </div>
   );
 }

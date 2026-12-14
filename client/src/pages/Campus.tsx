@@ -49,13 +49,52 @@ export default function CampusPage() {
 
   if (!user) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
-        <Card className="max-w-sm w-full mx-4 text-center p-8">
-          <GraduationCap className="w-12 h-12 mx-auto mb-4 text-orange-500" />
-          <h2 className="text-xl font-bold mb-2">Campus Dating Pool</h2>
-          <p className="text-muted-foreground mb-4">Sign in to join your university's dating pool and meet people from your campus.</p>
-          <Button asChild><Link href="/">Get Started</Link></Button>
-        </Card>
+      <div className="min-h-screen bg-background">
+        <section className="gradient-warm py-16">
+          <div className="container max-w-3xl text-center">
+            <Badge className="mb-4 rounded-full border border-orange-200 bg-white/80 px-4 py-1.5 text-orange-800">
+              Campus dating pool
+            </Badge>
+            <h1 className="font-display text-4xl font-bold text-foreground sm:text-5xl">Meet people from your campus.</h1>
+            <p className="mx-auto mt-4 max-w-2xl text-lg leading-relaxed text-muted-foreground">
+              Just Putzit is building campus-focused dating pools, starting with Carroll University in Waukesha. Join the waitlist for Carroll, or create a free account to see which campus pools are available to you.
+            </p>
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <Button asChild size="lg" className="rounded-full gradient-primary text-white">
+                <Link href="/signup?city=waukesha">Join free</Link>
+              </Button>
+              <Button asChild size="lg" variant="outline" className="rounded-full bg-white/70">
+                <Link href="/campus/carroll">Join the Carroll waitlist</Link>
+              </Button>
+            </div>
+            <p className="mt-4 text-xs text-muted-foreground">
+              Report and block tools are available in the app. Meet in public places.
+            </p>
+          </div>
+        </section>
+
+        <section className="container max-w-5xl py-14">
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              { emoji: "🎓", title: "Campus-focused", text: "A pool for students and recent graduates from the same campus community." },
+              { emoji: "☕", title: "Public plans first", text: "Coffee shops, campus events, and other public places—not home addresses." },
+              { emoji: "🛡️", title: "Member controls", text: "Private report and block tools are built in, and you choose your connection settings." },
+            ].map((item) => (
+              <article key={item.title} className="rounded-2xl border border-border bg-white p-6 shadow-sm">
+                <div className="text-3xl" aria-hidden="true">{item.emoji}</div>
+                <h2 className="mt-3 font-semibold text-foreground">{item.title}</h2>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
+              </article>
+            ))}
+          </div>
+          <div className="mt-8 rounded-2xl border border-orange-100 bg-orange-50/60 p-6 text-center">
+            <h2 className="font-display text-2xl font-bold text-foreground">Already have an account?</h2>
+            <p className="mt-1 text-sm text-muted-foreground">Sign in to browse campus pools and link your school.</p>
+            <Button asChild variant="outline" className="mt-4 rounded-full bg-white">
+              <Link href="/login">Sign in</Link>
+            </Button>
+          </div>
+        </section>
       </div>
     );
   }

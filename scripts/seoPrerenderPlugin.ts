@@ -20,6 +20,8 @@ import {
   buildSitemapXml,
   injectSiteVerification,
   prerenderOutputPath,
+  renderAuthShellPage,
+  renderNotFoundPage,
   renderPrerenderedPage,
 } from "../shared/seoPrerender";
 
@@ -46,11 +48,13 @@ export function seoPrerender(options: { siteVerification?: string } = {}): Plugi
         mkdirSync(path.dirname(file), { recursive: true });
         writeFileSync(file, renderPrerenderedPage(template, route));
       }
+      writeFileSync(path.join(outDir, "404.html"), renderNotFoundPage(template));
+      writeFileSync(path.join(outDir, "auth-shell.html"), renderAuthShellPage(template));
 
       const today = new Date().toISOString().slice(0, 10);
       writeFileSync(path.join(outDir, "sitemap.xml"), buildSitemapXml(today));
       writeFileSync(path.join(outDir, "robots.txt"), buildRobotsTxt());
-      this.info?.(`prerendered ${SEO_ROUTES.length} public routes, wrote ${APP_SHELL_FILE}, sitemap.xml, robots.txt`);
+      this.info?.(`prerendered ${SEO_ROUTES.length} public routes, wrote ${APP_SHELL_FILE}, auth-shell.html, 404.html, sitemap.xml, robots.txt`);
     },
   };
 }

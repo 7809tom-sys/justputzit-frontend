@@ -223,8 +223,8 @@ export default function CampusWaitlist() {
               },
               {
                 icon: "✅",
-                title: "Verified students only",
-                desc: "No fake profiles. Every Carroll student is real. Sally flags anything suspicious automatically.",
+                title: "Carroll-focused",
+                desc: "A pool built around Carroll students. When it opens, you choose your connection settings and can report or block privately.",
               },
               {
                 icon: "🎮",

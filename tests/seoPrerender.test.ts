@@ -8,6 +8,8 @@ import {
   buildSitemapXml,
   injectSiteVerification,
   prerenderOutputPath,
+  renderAuthShellPage,
+  renderNotFoundPage,
   renderPrerenderedPage,
 } from "@shared/seoPrerender";
 import { SITE_URL, siteUrl } from "@shared/site";
@@ -24,6 +26,10 @@ const EXPECTED_PATHS = [
   "/activity-board",
   "/community",
   "/events",
+  "/things-to-do",
+  "/entertainment",
+  "/privacy",
+  "/terms",
   "/city/jackson-ms",
   "/city/madison-wi",
   "/city/milwaukee-wi",
@@ -71,6 +77,8 @@ describe("public routes", () => {
       "client/src/pages/ActivityBoard.tsx": "/activity-board",
       "client/src/pages/Community.tsx": "/community",
       "client/src/pages/Events.tsx": "/events",
+      "client/src/pages/Privacy.tsx": "/privacy",
+      "client/src/pages/Terms.tsx": "/terms",
     };
     for (const [file, path] of Object.entries(pages)) expect(read(file)).toContain(`useSEO(seoTagsFor("${path}"))`);
     expect(seoTagsFor("/events").canonical).toBe("https://www.justputzit.com/events");
@@ -106,6 +114,24 @@ describe("prerendered HTML", () => {
     expect(html).toContain("&lt;script&gt;&quot;x&quot;&lt;/script&gt;");
     expect(html).toContain('<script type="application/ld+json" id="seo-json-ld">');
   });
+
+  it("builds a noindex 404 shell without a canonical link", () => {
+    const html = renderNotFoundPage(template);
+    expect(html).toContain("<title>Page not found — Just Putzit</title>");
+    expect(html).toContain('<meta name="robots" content="noindex, follow" />');
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).not.toContain('property="og:url"');
+    expect(read("scripts/seoPrerenderPlugin.ts")).toContain('"404.html"');
+  });
+
+  it("builds a noindex auth shell without a homepage canonical", () => {
+    const html = renderAuthShellPage(template);
+    expect(html).toContain("<title>Join or sign in — Just Putzit</title>");
+    expect(html).toContain('<meta name="robots" content="noindex, follow" />');
+    expect(html).not.toContain('rel="canonical"');
+    expect(html).not.toContain('property="og:url"');
+    expect(read("scripts/seoPrerenderPlugin.ts")).toContain('"auth-shell.html"');
+  });
 });
 
 describe("sitemap.xml and robots.txt", () => {
@@ -139,13 +165,43 @@ describe("Search Console verification", () => {
 });
 
 describe("Vercel routing", () => {
-  const vercel = JSON.parse(read("vercel.json")) as { rewrites: { source: string; destination: string }[] };
+  const vercel = JSON.parse(read("vercel.json")) as {
+    rewrites: { source: string; destination: string }[];
+    headers: { source: string; headers: { key: string; value: string }[] }[];
+    trailingSlash: boolean;
+  };
 
-  it("serves each prerendered route its own file and everything else the app shell", () => {
+  it("serves each prerendered route its own file and explicit app routes the app shell", () => {
     for (const path of EXPECTED_PATHS.filter((p) => p !== "/")) {
       expect(vercel.rewrites).toContainEqual({ source: path, destination: `${path}/index.html` });
     }
-    expect(vercel.rewrites.at(-1)).toEqual({ source: "/(.*)", destination: "/app-shell.html" });
+    expect(vercel.rewrites).not.toContainEqual({ source: "/(.*)", destination: "/app-shell.html" });
+    for (const path of ["/profile", "/matches", "/chat/:matchId", "/events/:activityId"]) {
+      expect(vercel.rewrites).toContainEqual({ source: path, destination: "/app-shell.html" });
+    }
+    for (const path of ["/login", "/signup", "/forgot-password", "/reset-password"]) {
+      expect(vercel.rewrites).toContainEqual({ source: path, destination: "/auth-shell.html" });
+    }
+    expect(vercel.trailingSlash).toBe(false);
+  });
+
+  it("marks auth pages noindex at the edge as well as in the page", () => {
+    for (const path of ["/login", "/signup", "/forgot-password", "/reset-password"]) {
+      expect(vercel.headers).toContainEqual({
+        source: path,
+        headers: [{ key: "X-Robots-Tag", value: "noindex, follow" }],
+      });
+    }
+  });
+
+  it("has a server route for every client route so deep links do not 404", () => {
+    const app = read("client/src/App.tsx");
+    const paths = [...app.matchAll(/<Route path="([^"]+)"/g)].map((match) => match[1]);
+    const servedDirectly = new Set(["/", "/404", "/city/:citySlug"]);
+    for (const path of paths.filter((path) => !servedDirectly.has(path))) {
+      expect(vercel.rewrites.map((rewrite) => rewrite.source), path).toContain(path);
+    }
+    expect(vercel.rewrites).toContainEqual({ source: "/notifications", destination: "/app-shell.html" });
   });
 
   it("serves the built sitemap.xml and robots.txt instead of proxying them to the API", () => {

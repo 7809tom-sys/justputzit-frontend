@@ -48,6 +48,10 @@ export function injectSiteVerification(html: string, token: string | undefined):
 function renderBody(route: SeoRoute): string {
   const highlights = route.highlights.map((item) => `<li>${escapeHtml(item)}</li>`).join("");
   const nav = SEO_NAV_LINKS.map((link) => `<li><a href="${escapeHtml(link.href)}">${escapeHtml(link.label)}</a></li>`).join("");
+  const cta = route.cta ?? { href: "/signup", label: `Join ${SITE_NAME} free` };
+  const secondary = cta.href === "/signup"
+    ? `<a href="/login">Sign in</a>`
+    : `<a href="/events">Browse local events</a>`;
   return [
     `<div data-prerendered="${escapeHtml(route.path)}" style="max-width:48rem;margin:0 auto;padding:2rem 1rem;font-family:Nunito,system-ui,sans-serif;line-height:1.5">`,
     `<header><a href="/"><img src="/brand/justputzit-logo-transparent_def33678.png" alt="${SITE_NAME}" height="44" /></a></header>`,
@@ -55,7 +59,7 @@ function renderBody(route: SeoRoute): string {
     `<h1>${escapeHtml(route.heading)}</h1>`,
     `<p>${escapeHtml(route.intro)}</p>`,
     highlights ? `<ul>${highlights}</ul>` : "",
-    `<p><a href="/signup">Join ${SITE_NAME} free</a> · <a href="/login">Sign in</a></p>`,
+    `<p><a href="${escapeHtml(cta.href)}">${escapeHtml(cta.label)}</a> · ${secondary}</p>`,
     `</main>`,
     `<nav aria-label="Explore ${SITE_NAME}"><ul>${nav}</ul></nav>`,
     `<footer><a href="/privacy">Privacy</a> · <a href="/terms">Terms</a></footer>`,
@@ -93,6 +97,40 @@ export function renderPrerenderedPage(template: string, route: SeoRoute): string
   return html.replace(rootTag, () => `<div id="root">${renderBody(route)}</div>`);
 }
 
+/**
+ * Shell used as 404.html. The SPA still mounts and renders its NotFound page, but crawlers get an
+ * actual 404 response with noindex instead of a 200 soft-404 carrying homepage metadata.
+ */
+export function renderNotFoundPage(template: string): string {
+  let html = template;
+  const title = "Page not found — Just Putzit";
+  html = /<title>[\s\S]*?<\/title>/i.test(html)
+    ? html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(title)}</title>`)
+    : html.replace("</head>", () => `    <title>${escapeHtml(title)}</title>\n  </head>`);
+  html = setHeadMeta(html, "name", "description", "The page you are looking for does not exist.");
+  html = setHeadMeta(html, "name", "robots", "noindex, follow");
+  html = html.replace(/<link\b[^>]*\brel="canonical"[^>]*>\s*/i, "");
+  html = html.replace(/<meta\b[^>]*\bproperty="og:url"[^>]*>\s*/i, "");
+  return html;
+}
+
+/**
+ * Shell for login/signup and password-reset routes. It carries noindex and no homepage canonical in the
+ * raw HTML; the React pages set their own titles and canonical URLs once they mount.
+ */
+export function renderAuthShellPage(template: string): string {
+  let html = template;
+  const title = "Join or sign in — Just Putzit";
+  html = /<title>[\s\S]*?<\/title>/i.test(html)
+    ? html.replace(/<title>[\s\S]*?<\/title>/i, () => `<title>${escapeHtml(title)}</title>`)
+    : html.replace("</head>", () => `    <title>${escapeHtml(title)}</title>\n  </head>`);
+  html = setHeadMeta(html, "name", "description", "Create a free Just Putzit account or sign in to your existing account.");
+  html = setHeadMeta(html, "name", "robots", "noindex, follow");
+  html = html.replace(/<link\b[^>]*\brel="canonical"[^>]*>\s*/i, "");
+  html = html.replace(/<meta\b[^>]*\bproperty="og:url"[^>]*>\s*/i, "");
+  return html;
+}
+
 /** Output file for a route: "/" -> "index.html", "/city/chicago-il" -> "city/chicago-il/index.html". */
 export function prerenderOutputPath(path: string): string {
   return path === "/" ? "index.html" : `${path.replace(/^\/+|\/+$/g, "")}/index.html`;
@@ -118,7 +156,7 @@ export function buildRobotsTxt(): string {
   return `User-agent: *
 ${ROBOTS_ALLOW.map((path) => `Allow: ${path}`).join("\n")}
 
-# Block private/auth pages from indexing
+# Block private pages from indexing (auth pages use noindex shells and headers instead)
 ${ROBOTS_DISALLOW.map((path) => `Disallow: ${path}`).join("\n")}
 
 Sitemap: ${SITE_URL}/sitemap.xml

@@ -10,7 +10,7 @@ import { useSEO } from "@/hooks/useSEO";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Calendar, CalendarPlus, Clock, MapPin, Users, Sparkles, ChevronLeft, Shield, ArrowRight, Bookmark, BookmarkCheck, List, Map as MapIcon, Share2 } from "lucide-react";
+import { Calendar, CalendarPlus, Clock, MapPin, Users, Sparkles, Shield, ArrowRight, Bookmark, BookmarkCheck, List, Map as MapIcon, Share2 } from "lucide-react";
 import { getLoginUrl } from "@/const";
 import { formatSimilarEventDistance } from "@shared/similarEventDetails";
 import { getActivityBookmarkFeedback, isActivityBookmarked } from "@shared/activityBookmarks";
@@ -144,23 +144,6 @@ export default function EventDetail() {
 
   return (
     <div className="min-h-screen overflow-x-hidden">
-      {/* Nav */}
-      <div className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border">
-        <div className="container flex items-center justify-between py-4">
-          <button onClick={() => navigate("/")} className="flex items-center gap-2 text-muted-foreground hover:text-foreground transition-colors">
-            <ChevronLeft className="w-4 h-4" />
-            <div className="flex items-center gap-1.5">
-              <img src="/brand/justputzit-logo-transparent_def33678.png" alt="Just Putzit" className="h-8 w-auto object-contain" />
-            </div>
-          </button>
-          <a href={getLoginUrl()}>
-            <Button size="sm" className="gradient-sally text-white border-0 rounded-full">
-              Join Free
-            </Button>
-          </a>
-        </div>
-      </div>
-
       {/* Hero */}
       <section className="gradient-warm py-16">
         <div className="container max-w-3xl">
@@ -299,7 +282,7 @@ export default function EventDetail() {
               </a>
             )}
             <p className="text-xs text-muted-foreground mt-3 flex items-center justify-center gap-1">
-              <Shield className="w-3 h-3" /> GPS verified · Real people only
+              <Shield className="w-3 h-3" /> Public plans · Report and block tools in the app
             </p>
           </div>
         </div>

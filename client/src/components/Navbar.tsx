@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge";
 import { useUserCity } from "@/hooks/useUserCity";
 import { Button } from "@/components/ui/button";
 import { isMoreHeaderRoute, moreHeaderNavigation, primaryHeaderNavigation } from "@/lib/headerNavigation";
+import { isAuthFlowRoute } from "@/lib/publicChrome";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -14,13 +15,10 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 
-// Routes where the navbar should be hidden (auth/onboarding flows)
-const HIDE_NAVBAR_ROUTES = ["/login", "/signup", "/verify-account", "/onboarding"];
-
 export default function Navbar() {
   const { user, logout } = useAuth();
   const [location] = useLocation();
-  const shouldHide = !user || HIDE_NAVBAR_ROUTES.some(r => location.startsWith(r));
+  const shouldHide = !user || isAuthFlowRoute(location);
   const { city: detectedCity, setCity } = useUserCity();
   const { data: notifications } = trpc.notifications.getAll.useQuery(undefined, {
     enabled: !shouldHide,

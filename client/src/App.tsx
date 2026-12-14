@@ -73,7 +73,11 @@ import OrganizationClaimAdmin from "@/pages/OrganizationClaimAdmin";
 import { FloatingInstallButton } from "@/components/FloatingInstallButton";
 import MobileBottomNav from "@/components/MobileBottomNav";
 import Navbar from "@/components/Navbar";
+import PublicNavbar from "@/components/PublicNavbar";
+import PublicFooter from "@/components/PublicFooter";
 import { trpc } from "@/lib/trpc";
+import { useAuth } from "@/_core/hooks/useAuth";
+import { isAuthFlowRoute } from "@/lib/publicChrome";
 
 // Routes that are allowed without account verification
 const PUBLIC_ROUTES = ["/login", "/signup", "/forgot-password", "/reset-password", "/verify", "/verify-account", "/404", "/city/", "/events/", "/things-to-do", "/entertainment", "/profile", "/gym-pitch", "/privacy", "/terms", "/claim", "/organization/", "/join/organization/"];
@@ -191,16 +195,34 @@ function Router() {
   );
 }
 
+function AppChrome() {
+  const { user, loading } = useAuth();
+  const [location] = useLocation();
+  const showPublicChrome = !loading && !user && !isAuthFlowRoute(location);
+
+  return (
+    <>
+      <Toaster />
+      <div className="flex min-h-screen flex-col">
+        {showPublicChrome && <PublicNavbar />}
+        <Navbar />
+        <div className="flex-1">
+          <Router />
+        </div>
+        {showPublicChrome && <PublicFooter />}
+        <MobileBottomNav />
+        <FloatingInstallButton />
+      </div>
+    </>
+  );
+}
+
 function App() {
   return (
     <ErrorBoundary>
       <ThemeProvider defaultTheme="light">
         <TooltipProvider>
-          <Toaster />
-          <Navbar />
-          <Router />
-          <MobileBottomNav />
-          <FloatingInstallButton />
+          <AppChrome />
         </TooltipProvider>
       </ThemeProvider>
     </ErrorBoundary>

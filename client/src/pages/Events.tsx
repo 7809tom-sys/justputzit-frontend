@@ -30,6 +30,8 @@ import { LocationOverrideControl } from "@/components/LocationOverrideControl";
 import { WaukeshaLibrarySpotlight } from "@/components/WaukeshaLibrarySpotlight";
 import { useSEO } from "@/hooks/useSEO";
 import { seoTagsFor } from "@shared/seoRoutes";
+import { Link } from "wouter";
+import { cleanEventDescription, formatEventLocation, formatEventPrice, formatEventWhen } from "@shared/eventPresentation";
 
 const CATEGORIES = [
   { value: "all", label: "All Events", icon: Star },
@@ -42,21 +44,6 @@ const CATEGORIES = [
 ];
 
 const CITIES = ["All Cities", "Milwaukee", "Waukesha", "Chicago", "Brookfield", "West Allis", "Wauwatosa"];
-
-function formatDate(dateStr: string | Date) {
-  const d = new Date(dateStr);
-  return d.toLocaleDateString("en-US", {
-    weekday: "short",
-    month: "short",
-    day: "numeric",
-    year: "numeric",
-  });
-}
-
-function formatTime(dateStr: string | Date) {
-  const d = new Date(dateStr);
-  return d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
-}
 
 function categoryColor(cat: string) {
   const map: Record<string, string> = {
@@ -114,6 +101,8 @@ interface EventCardProps {
 function EventCard({ event, onRsvp, rsvpLoading, hasRsvped, introductionOptIn = false, onToggleIntroductionOptIn, introductionLoading, onRequestSallyIntroduction, introductionRequestLoading, interestedCount = 0, isInterested = false, onToggleInterest, interestLoading, userLat, userLng }: EventCardProps) {
   const CatIcon = CATEGORIES.find((c) => c.value === event.category)?.icon ?? Star;
   const numericId = typeof event.id === "string" ? parseInt(event.id.replace("eb_", ""), 10) : event.id;
+  const description = cleanEventDescription(event.description);
+  const when = formatEventWhen(event.eventDate, event.endDate, event.source);
 
   return (
     <div className={`group relative bg-white/5 border rounded-2xl overflow-hidden transition-all duration-200 hover:shadow-lg ${
@@ -152,7 +141,7 @@ function EventCard({ event, onRsvp, rsvpLoading, hasRsvped, introductionOptIn = 
               </span>
             ) : (
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                ${(event.priceCents / 100).toFixed(0)}
+                {formatEventPrice(false, event.priceCents)}
               </span>
             )}
           </div>
@@ -172,25 +161,27 @@ function EventCard({ event, onRsvp, rsvpLoading, hasRsvped, introductionOptIn = 
         )}
 
         {/* Description */}
-        {event.description && (
-          <p className="text-sm text-gray-400 line-clamp-2 mb-3">{event.description}</p>
+        {description && (
+          <p className="text-sm text-gray-400 line-clamp-2 mb-3">{description}</p>
         )}
 
         {/* Meta info */}
         <div className="space-y-1.5 mb-4">
           <div className="flex items-center gap-2 text-sm text-gray-300">
             <Calendar className="w-3.5 h-3.5 text-orange-400 shrink-0" />
-            <span>{formatDate(event.eventDate)}</span>
-            <span className="text-gray-500">·</span>
-            <Clock className="w-3.5 h-3.5 text-orange-400 shrink-0" />
-            <span>{formatTime(event.eventDate)}</span>
+            <span>{when.dateLabel}</span>
+            {when.timeLabel && (
+              <>
+                <span className="text-gray-500">·</span>
+                <Clock className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+                <span>{when.timeLabel}</span>
+              </>
+            )}
           </div>
           {(event.venueName || event.city) && (
             <div className="flex items-center gap-2 text-sm text-gray-300">
               <MapPin className="w-3.5 h-3.5 text-orange-400 shrink-0" />
-              <span className="truncate">
-                {event.venueName ? `${event.venueName}, ` : ""}{event.city}, WI
-              </span>
+              <span className="truncate">{formatEventLocation(event.city, event.venueName)}</span>
             </div>
           )}
           {userLat !== undefined && userLng !== undefined && event.lat != null && event.lng != null && (
@@ -199,10 +190,12 @@ function EventCard({ event, onRsvp, rsvpLoading, hasRsvped, introductionOptIn = 
               <span>{formatMilesAway(haversineDistanceMiles(userLat, userLng, Number(event.lat), Number(event.lng)))}</span>
             </div>
           )}
-          <div className="flex items-center gap-2 text-sm text-gray-400">
-            <Users className="w-3.5 h-3.5 text-orange-400 shrink-0" />
-            <span>{event.rsvpCount} going</span>
-          </div>
+          {event.rsvpCount > 0 && (
+            <div className="flex items-center gap-2 text-sm text-gray-400">
+              <Users className="w-3.5 h-3.5 text-orange-400 shrink-0" />
+              <span>{event.rsvpCount} going</span>
+            </div>
+          )}
         </div>
 
         {/* Actions */}
@@ -487,7 +480,9 @@ export default function Events() {
   const freeCount = allEvents.filter((e) => e.isFree).length;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950">
+    <div className="min-h-screen bg-background py-6">
+      <div className="mx-auto max-w-6xl px-3 sm:px-6">
+        <div className="overflow-hidden rounded-[2rem] bg-gradient-to-br from-gray-950 via-gray-900 to-gray-950">
       {/* Hero */}
       <div className="relative overflow-hidden border-b border-white/5">
         <div className="absolute inset-0 bg-gradient-to-r from-orange-500/10 via-transparent to-amber-500/10 pointer-events-none" />
@@ -498,8 +493,8 @@ export default function Events() {
                 🗓️
               </div>
               <div className="min-w-0">
-                <h1 className="text-2xl font-bold text-white">Free & Fun Near You</h1>
-                <p className="text-sm text-gray-400">Milwaukee &amp; Waukesha community events</p>
+                <h1 className="text-2xl font-bold text-white">Local events near you</h1>
+                <p className="text-sm text-gray-400">Milwaukee &amp; Waukesha community events · free and low-cost options marked</p>
               </div>
             </div>
             <Button type="button" variant="outline" size="sm" onClick={handleRefreshList} disabled={isRefreshing} className="shrink-0 rounded-full border-white/20 bg-white/5 text-white hover:bg-white/10 hover:text-white">
@@ -514,11 +509,11 @@ export default function Events() {
               💬
             </div>
             <div>
-              <p className="text-sm font-medium text-orange-200">Sally says</p>
+              <p className="text-sm font-medium text-orange-200">Sally, AI guide, says</p>
               <p className="text-sm text-gray-300 mt-0.5">
-                The best dates don't cost a thing! Farmers markets, free concerts, and community
-                gatherings are perfect for a first meet-up. Browse below and tap "I'm Going" — your
-                match might show up too. 😊
+                A good first plan is public, simple, and easy to leave if it is not a fit. Browse
+                upcoming events below—free and low-cost options are marked. Sign in to RSVP and let
+                Sally suggest a plan.
               </p>
             </div>
           </div>
@@ -578,7 +573,7 @@ export default function Events() {
 
         {/* City + Free toggle row */}
         <div className="flex items-center gap-3 flex-wrap">
-          <div className="flex gap-1 bg-white/5 border border-white/10 rounded-lg p-1">
+          <div className="flex max-w-full flex-wrap gap-1 bg-white/5 border border-white/10 rounded-lg p-1">
             {CITIES.map((c) => (
               <button
                 key={c}
@@ -645,7 +640,7 @@ export default function Events() {
                 ? `No events match "${searchQuery}" — try a different search term.`
                 : freeOnly || category !== "all" || city !== "All Cities"
                 ? "Try adjusting your filters — there may be events in other categories or cities."
-                : "No events posted yet. Check back soon or ask an admin to post one!"}
+                : "No events posted yet. Check back soon or browse Things to Do for other ideas."}
             </p>
             {(freeOnly || category !== "all" || city !== "All Cities" || searchQuery) && (
               <Button
@@ -706,21 +701,18 @@ export default function Events() {
           </div>
         )}
 
-        {/* Eventbrite callout (shown when no token configured) */}
-        <div className="mt-10 bg-white/3 border border-white/8 rounded-2xl p-6 text-center">
-          <p className="text-sm text-gray-500 mb-1">Want even more events?</p>
-          <p className="text-sm text-gray-400">
-            Connect your free{" "}
-            <a
-              href="https://www.eventbrite.com/platform/api"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-orange-400 hover:text-orange-300 underline underline-offset-2"
-            >
-              Eventbrite API key
-            </a>{" "}
-            to pull in hundreds of local events automatically.
-          </p>
+        {!user && (
+          <div className="mt-10 rounded-2xl border border-white/10 bg-white/5 p-6 text-center">
+            <p className="text-sm font-semibold text-white">See something you like?</p>
+            <p className="mt-1 text-sm text-gray-400">
+              Join free to RSVP, save events, and let Sally suggest a public plan.
+            </p>
+            <Button asChild className="mt-4 rounded-full bg-orange-500 text-white hover:bg-orange-600">
+              <Link href="/signup">Join free</Link>
+            </Button>
+          </div>
+        )}
+          </div>
         </div>
       </div>
     </div>

@@ -14,7 +14,8 @@ describe("local-first connection product reframe", () => {
   it("makes the public value proposition about real plans rather than swipe-only chat", () => {
     expect(home).toContain("Don’t text forever.");
     expect(home).toContain("Meet somewhere real.");
-    expect(home).toContain("dates, friends, activities, and workouts");
+    expect(home).toContain("AI matchmaking guide");
+    expect(home).toContain("Live in Milwaukee &amp; Waukesha");
     expect(home).toContain("Independent places first");
     expect(home).toContain("Join free");
     expect(home).toContain("not a swipe machine");
@@ -54,7 +55,8 @@ describe("local-first connection product reframe", () => {
     expect(gymBuddy).toContain("Independent and community gyms");
     expect(gymBuddy).toContain("reviewed by an administrator before it goes live");
     expect(gymBuddy).not.toContain("Crunch Fitness is Just Putzit's featured partner gym");
-    expect(home).toContain("proposed changes are reviewed by an administrator before publication");
+    expect(home).not.toContain("proposed changes are reviewed by an administrator before publication");
+    expect(home).toContain("Gym Buddy helps you find a workout partner who shows up.");
     expect(home).toContain('id: "gymbuddy",   label: "Gym Buddy"');
     expect(profile).toContain("Open to Gym Buddy");
     expect(profile).toContain("First-meet comfort");

@@ -14,8 +14,10 @@ into `dist/public`:
 | File | What it is |
 | --- | --- |
 | `index.html` | Homepage, prerendered |
-| `<route>/index.html` | `/safety`, `/campus`, `/campus/carroll`, `/activity-board`, `/community`, `/events`, `/city/<slug>` for each city in `shared/cities.ts` |
+| `<route>/index.html` | `/safety`, `/campus`, `/campus/carroll`, `/activity-board`, `/community`, `/events`, `/things-to-do`, `/entertainment`, `/privacy`, `/terms`, `/city/<slug>` for each city in `shared/cities.ts` |
 | `app-shell.html` | The plain SPA shell (unchanged `index.html`) for every other route |
+| `auth-shell.html` | `noindex` shell without a homepage canonical for `/login`, `/signup`, `/forgot-password`, `/reset-password` |
+| `404.html` | Server-side 404 shell (also `noindex`, no canonical); React renders the NotFound page |
 | `sitemap.xml` | Every route above, www URLs, `lastmod` = build date |
 | `robots.txt` | Same allow/disallow rules as before, `Sitemap: https://www.justputzit.com/sitemap.xml` |
 
@@ -24,8 +26,12 @@ city pages) plus a readable static version of the page inside `#root`: heading, 
 the other public pages. When the JavaScript loads, `createRoot` in `main.tsx` replaces that static content with
 the app, and each page's `useSEO(seoTagsFor(...))` call keeps the same tags.
 
-`vercel.json` rewrites each prerendered route to its file and everything else to `/app-shell.html`. The PWA
-service worker falls back to `/app-shell.html` too. sitemap.xml and robots.txt are no longer proxied to the API.
+`vercel.json` rewrites each prerendered route to its file, auth screens to `/auth-shell.html`, and each private
+client route to `/app-shell.html`. There is deliberately no catch-all rewrite: unknown URLs receive a real 404
+response and `404.html`. The PWA service worker still falls back to `/app-shell.html` when offline. Tests in
+`tests/seoPrerender.test.ts` check that every `<Route>` in `App.tsx` has a matching server route, and that the
+auth routes carry `X-Robots-Tag: noindex, follow` at the edge. sitemap.xml and robots.txt are no longer proxied
+to the API.
 
 ### Adding a public page
 
@@ -47,7 +53,7 @@ Recommended: a **Domain property** (covers www and non-www, http and https; veri
      `content="..."` value into the Vercel env var `VITE_GOOGLE_SITE_VERIFICATION`, redeploy production, then
      click **Verify**.
 4. In the new property: **Sitemaps** → enter `https://www.justputzit.com/sitemap.xml` → **Submit**.
-   (The robots.txt also points crawlers at it.) Status should become "Success" with 12 discovered URLs.
+   (The robots.txt also points crawlers at it.) Status should become "Success" with 16 discovered URLs.
 5. **URL inspection** → enter `https://www.justputzit.com/` → **Request indexing**. Optionally repeat for
    `/events`, `/activity-board` and a city page such as `/city/milwaukee-wi`.
 6. Use **Test live URL → View tested page → HTML** on the homepage to confirm Google sees the prerendered

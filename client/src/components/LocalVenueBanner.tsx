@@ -162,6 +162,10 @@ export function LocalVenueBanner({ page, className = "" }: LocalVenueBannerProps
   // Still loading — render nothing to avoid flash
   if (bannersLoading && user) return null;
 
+  // Signed-out visitors should never see a "this spot is available" sales placeholder. Paid local
+  // sponsor banners can still render; community fallbacks stay inside the signed-in app.
+  if (!hasPaidAds && !user) return null;
+
   // Share handler for fallback banners
   const handleShare = async (e: React.MouseEvent) => {
     e.stopPropagation();

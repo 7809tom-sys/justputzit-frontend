@@ -12,6 +12,7 @@ describe("public review fixes", () => {
     const home = readFileSync(resolve(root, "client/src/pages/Home.tsx"), "utf8");
     const safety = readFileSync(resolve(root, "client/src/pages/Safety.tsx"), "utf8");
     const signup = readFileSync(resolve(root, "client/src/pages/SignUp.tsx"), "utf8");
+    const publicFooter = readFileSync(resolve(root, "client/src/components/PublicFooter.tsx"), "utf8");
     const publicRoutes = app.split("\n").find((line) => line.includes("const PUBLIC_ROUTES")) ?? "";
 
     expect(app).toContain('path="/terms" component={Terms}');
@@ -28,7 +29,7 @@ describe("public review fixes", () => {
     expect(terms).toContain("tel:+12622213103");
     expect(terms).toContain("(262) 221-3103");
     expect(navbar).toContain('href="/terms"');
-    expect(home).toContain('href="/terms"');
+    expect(publicFooter).toContain('href="/terms"');
     expect(safety).toContain('href="/terms"');
     expect(signup).toContain('aria-label="I agree to the Terms and Privacy Policy"');
     expect(signup).toContain('href="/terms"');

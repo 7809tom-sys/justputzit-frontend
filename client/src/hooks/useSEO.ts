@@ -12,6 +12,8 @@ interface SEOOptions {
   description: string;
   /** Canonical URL (defaults to the www URL of the current path, without query or hash) */
   canonical?: string;
+  /** Robots directive for this page. Auth and account pages pass "noindex, follow". */
+  robots?: string;
   /** Open Graph image URL */
   ogImage?: string;
   /** JSON-LD structured data object */
@@ -51,13 +53,14 @@ function setJsonLd(data: object) {
   el.textContent = JSON.stringify(data);
 }
 
-export function useSEO({ title, description, canonical, ogImage, jsonLd }: SEOOptions) {
+export function useSEO({ title, description, canonical, robots, ogImage, jsonLd }: SEOOptions) {
   useEffect(() => {
     const fullTitle = formatPageTitle(title);
     const url = canonical ?? siteUrl(window.location.pathname);
     document.title = fullTitle;
 
     setMeta("description", description);
+    setMeta("robots", robots ?? "index, follow");
     setMeta("og:title", fullTitle, "property");
     setMeta("og:description", description, "property");
     setMeta("og:url", url, "property");
@@ -67,11 +70,15 @@ export function useSEO({ title, description, canonical, ogImage, jsonLd }: SEOOp
     setMeta("twitter:image", ogImage ?? DEFAULT_OG_IMAGE);
     setCanonical(url);
 
-    if (jsonLd) setJsonLd(jsonLd);
+    if (jsonLd) {
+      setJsonLd(jsonLd);
+    } else {
+      document.getElementById("seo-json-ld")?.remove();
+    }
 
     // Cleanup: restore defaults when component unmounts
     return () => {
       document.title = SITE_NAME;
     };
-  }, [title, description, canonical, ogImage, jsonLd]);
+  }, [title, description, canonical, robots, ogImage, jsonLd]);
 }

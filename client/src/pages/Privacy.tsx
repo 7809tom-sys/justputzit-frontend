@@ -1,4 +1,8 @@
+import { useSEO } from "@/hooks/useSEO";
+import { seoTagsFor } from "@shared/seoRoutes";
+
 export default function Privacy() {
+  useSEO(seoTagsFor("/privacy"));
   return (
     <div className="min-h-screen bg-background">
       <div className="container max-w-4xl py-12 px-4">

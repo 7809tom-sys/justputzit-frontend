@@ -2,8 +2,14 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { AlertCircle, Home } from "lucide-react";
 import { useLocation } from "wouter";
+import { useSEO } from "@/hooks/useSEO";
 
 export default function NotFound() {
+  useSEO({
+    title: "Page not found — Just Putzit",
+    description: "The page you are looking for does not exist.",
+    robots: "noindex, follow",
+  });
   const [, setLocation] = useLocation();
 
   const handleGoHome = () => {

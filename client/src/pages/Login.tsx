@@ -6,12 +6,14 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { trpc } from "@/lib/trpc";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation, Link } from "wouter";
-import { Eye, EyeOff, Heart, Fingerprint, ExternalLink } from "lucide-react";
+import { Eye, EyeOff, Fingerprint, ExternalLink } from "lucide-react";
 import { toast } from "sonner";
 import { supabase } from "@/lib/supabase";
 import { track } from "@/lib/analytics";
 import { startAuthentication } from "@simplewebauthn/browser";
 import { BIOMETRIC_VERIFICATION_ENABLED } from "@shared/verificationPolicy";
+import { useSEO } from "@/hooks/useSEO";
+import { siteUrl } from "@shared/site";
 
 // ─── Login Ad Overlay ─────────────────────────────────────────────────────────
 interface LoginAdProps {
@@ -100,6 +102,12 @@ function LoginAdOverlay({ ad, onComplete }: LoginAdProps) {
 
 // ─── Main Login Page ──────────────────────────────────────────────────────────
 export default function Login() {
+  useSEO({
+    title: "Log in — Just Putzit",
+    description: "Sign in to Just Putzit to see your matches, plans, and local events in Milwaukee and Waukesha.",
+    canonical: siteUrl("/login"),
+    robots: "noindex, follow",
+  });
   const { isAuthenticated, loading, refresh } = useAuth();
   const [, navigate] = useLocation();
   const [email, setEmail] = useState("");
@@ -246,11 +254,15 @@ export default function Login() {
       <div className="w-full max-w-md space-y-6">
         {/* Brand header */}
         <div className="text-center space-y-2">
-          <div className="w-16 h-16 rounded-full gradient-sally mx-auto flex items-center justify-center shadow-lg">
-            <Heart className="w-8 h-8 text-white" />
-          </div>
+          <Link href="/" aria-label="Back to Just Putzit home" className="mx-auto inline-flex justify-center">
+            <img
+              src="/brand/justputzit-logo-transparent_def33678.png"
+              alt="Just Putzit"
+              className="h-14 w-auto object-contain"
+            />
+          </Link>
           <h1 className="text-3xl font-display font-bold">Just Putzit</h1>
-          <p className="text-muted-foreground text-sm">Welcome back — Sally missed you.</p>
+          <p className="text-muted-foreground text-sm">Welcome back. Sign in to see your matches and plans.</p>
         </div>
 
         <Card className="border-border/50 shadow-xl">
@@ -382,12 +394,12 @@ export default function Login() {
           <span>·</span>
           <span className="flex items-center gap-1">
             <span className="w-2 h-2 rounded-full bg-blue-500"></span>
-            GPS Verified
+            Location check
           </span>
         </div>
 
         <p className="text-center text-xs text-muted-foreground">
-          No fake profiles. No bots. Real people only.
+          Sally is our AI matchmaking guide. Real plans start in public places.
         </p>
       </div>
     </div>

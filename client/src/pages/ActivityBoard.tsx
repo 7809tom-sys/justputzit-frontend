@@ -24,6 +24,7 @@ import { filterPersonalizedRecommendations, getRecommendationCategories, type Re
 import { ACTIVITY_IDEAS } from "@shared/activityIdeas";
 import { useSEO } from "@/hooks/useSEO";
 import { seoTagsFor } from "@shared/seoRoutes";
+import PublicActivityBoard from "@/pages/PublicActivityBoard";
 
 const CATEGORIES = [
   { id: "all", label: "All Activities", emoji: "✨" },
@@ -124,6 +125,24 @@ const BLANK_FORM = {
 };
 
 export default function ActivityBoard() {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <div className="w-16 h-16 rounded-full gradient-sally mx-auto mb-4 flex items-center justify-center animate-pulse">
+            <span className="text-2xl">🗺️</span>
+          </div>
+          <p className="text-muted-foreground">Finding what’s happening...</p>
+        </div>
+      </div>
+    );
+  }
+  if (!user) return <PublicActivityBoard />;
+  return <MemberActivityBoard />;
+}
+
+function MemberActivityBoard() {
   // Also mounted at /activities; both point Google at the one /activity-board URL.
   useSEO(seoTagsFor("/activity-board"));
   const { user } = useAuth();
@@ -886,9 +905,9 @@ export default function ActivityBoard() {
                 {filteredActivities.length === 0 ? (
                   <div className="text-center py-16 bg-white rounded-2xl border border-gray-100">
                     <div className="text-6xl mb-4">🗺️</div>
-                    <h3 className="text-xl font-bold text-gray-800 mb-2">Sally Is Scouting Your Area!</h3>
+                    <h3 className="text-xl font-bold text-gray-800 mb-2">No member-posted activities here yet</h3>
                     <p className="text-gray-500 mb-6 max-w-sm mx-auto">
-                      No activities have been added to your area yet. Check back soon — Just Putzit is growing fast!
+                      Members haven’t added local activities in this area yet. You can still pick a concrete plan from the ideas below.
                     </p>
                     <div className="mb-6 flex flex-wrap justify-center gap-2">
                       <Button asChild size="sm" className="rounded-full"><Link href="/things-to-do"><Compass className="mr-1.5 h-4 w-4" /> {ACTIVITY_IDEAS.length} things to do</Link></Button>

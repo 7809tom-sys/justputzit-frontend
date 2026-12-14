@@ -8,9 +8,10 @@ describe("friendly older-lady advisor persona", () => {
   const surfaces = ["pages/Profile.tsx", "pages/Interview.tsx", "pages/Onboarding.tsx", "pages/Matches.tsx"]
     .map((file) => readFileSync(resolve(root, file), "utf8"));
 
-  it("uses a human older-lady advisor avatar with accessible labeling", () => {
+  it("keeps Sally's recognisable portrait while clearly labelling her as the AI guide", () => {
     expect(advisor).toContain("/brand/sally-advisor_4c4cea71.jpg");
-    expect(advisor).toContain("friendly older-lady community advisor");
+    expect(advisor).toContain("AI matchmaking guide");
+    expect(advisor).not.toContain("friendly older-lady community advisor");
     expect(advisor).toContain("data-testid=\"advisor-avatar\"");
   });
 
