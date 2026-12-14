@@ -31,9 +31,16 @@ client route to `/app-shell.html`. There is deliberately no catch-all rewrite: u
 response and `404.html`. The PWA service worker still falls back to `/app-shell.html` when offline. Tests in
 `tests/seoPrerender.test.ts` check that every `<Route>` in `App.tsx` has a matching server route, and that the
 auth routes carry `X-Robots-Tag: noindex, follow` at the edge. sitemap.xml and robots.txt are no longer proxied
-to the API: `/sitemap.xml` and `/robots.txt` permanently redirect to the generated `site-meta/` copies. The
-project still had legacy proxy routes for those two paths that took precedence over `rewrites`, so a redirect
-is used to bypass them. Crawlers follow both redirects (Google allows up to five hops for robots.txt).
+to the API in this repository: `/sitemap.xml` and `/robots.txt` are configured to permanently redirect to the
+generated `site-meta/` copies.
+
+**Known external blocker (2026-12-14):** production still proxied `/sitemap.xml` and `/robots.txt` to
+`justputzit-backend-production.up.railway.app`, returning the old apex URLs and 12 routes. That proxy is not in
+the repository's `vercel.json`; a direct request with a cache-busting query and the new `site-meta` path confirm
+the new build is deployed (`/site-meta/sitemap.xml` serves the 16-route www version), but the legacy routes take
+precedence over both `rewrites` and `redirects`. Remove the legacy rewrites/redirects for those two paths in the
+Vercel project settings, or deploy the aligned `/sitemap.xml` and `/robots.txt` handlers in `justputzit-backend`,
+to finish this item.
 
 ### Adding a public page
 
