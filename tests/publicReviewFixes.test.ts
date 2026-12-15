@@ -5,9 +5,10 @@ import { describe, expect, it } from "vitest";
 const root = resolve(__dirname, "..");
 
 describe("public review fixes", () => {
-  it("publishes a draft terms page on a public route and links it beside privacy", () => {
+  it("publishes complete legal pages on public routes and links them from signup", () => {
     const app = readFileSync(resolve(root, "client/src/App.tsx"), "utf8");
     const terms = readFileSync(resolve(root, "client/src/pages/Terms.tsx"), "utf8");
+    const privacy = readFileSync(resolve(root, "client/src/pages/Privacy.tsx"), "utf8");
     const navbar = readFileSync(resolve(root, "client/src/components/Navbar.tsx"), "utf8");
     const home = readFileSync(resolve(root, "client/src/pages/Home.tsx"), "utf8");
     const safety = readFileSync(resolve(root, "client/src/pages/Safety.tsx"), "utf8");
@@ -17,7 +18,9 @@ describe("public review fixes", () => {
 
     expect(app).toContain('path="/terms" component={Terms}');
     expect(publicRoutes).toContain('"/terms"');
-    expect(terms).toContain("DRAFT — pending owner/legal review");
+    expect(terms).not.toContain("DRAFT");
+    expect(terms).not.toContain("pending owner/legal review");
+    expect(terms).not.toContain("Draft updated");
     expect(terms).toContain("18 years of age or older");
     expect(terms).toContain("meet in a public place");
     expect(terms).toContain("User conduct");
@@ -28,6 +31,15 @@ describe("public review fixes", () => {
     expect(terms).toContain("support@justputzit.com");
     expect(terms).toContain("tel:+12622213103");
     expect(terms).toContain("(262) 221-3103");
+    expect(terms).toContain("EFFECTIVE_DATE = \"December 14, 2026\"");
+    expect(privacy).toContain("EFFECTIVE_DATE = \"December 14, 2026\"");
+    expect(privacy).not.toContain("This Privacy Policy is a template");
+    expect(privacy).not.toContain("Legal Disclaimer");
+    expect(privacy).not.toContain("under the age of 13");
+    expect(privacy).toContain("We do not sell your personal information");
+    expect(privacy).toContain("Google Gemini");
+    expect(privacy).toContain("18 years of age or older");
+    expect(privacy).toContain("support@justputzit.com");
     expect(navbar).toContain('href="/terms"');
     expect(publicFooter).toContain('href="/terms"');
     expect(safety).toContain('href="/terms"');
